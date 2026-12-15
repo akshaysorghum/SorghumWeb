@@ -1,0 +1,3 @@
+module.exports=[89679,a=>{"use strict";let b=process.env.API_URL??"http://localhost:8080",c=process.env.NEXT_PUBLIC_API_URL??"http://localhost:8080";class d extends Error{status;constructor(a,b){super(b),this.status=a}}a.s(["a",0,d,"f",0,function(a){return a?/^https?:\/\//i.test(a)?a:`${c}${a.startsWith("/")?"":"/"}${a}`:""},"n",0,async function(a){let c=await fetch(`${b}${a}`,{cache:"no-store"});if(!c.ok)throw new d(c.status,`Content service returned ${c.status} for ${a}`);return c.json()}])}];
+
+//# sourceMappingURL=lib_api_ts_16_-d4kf224cr._.js.map

@@ -1,0 +1,3 @@
+module.exports=[53250,a=>{"use strict";process.env.API_URL;let b=process.env.NEXT_PUBLIC_API_URL??"http://localhost:8080";a.s(["V",0,async function(a,c={}){let d=await fetch(`${b}${a}`,{...c,credentials:"include",headers:{...c.body instanceof FormData?{}:{"Content-Type":"application/json"},...c.headers}});if(401===d.status)throw Error("Please sign in again.");if(!d.ok){let a=await d.json().catch(()=>null);throw Error(a?.detail??a?.message??a?.title??`Request failed (${d.status}).`)}if(204!==d.status)return d.json()},"f",0,function(a){return a?/^https?:\/\//i.test(a)?a:`${b}${a.startsWith("/")?"":"/"}${a}`:""},"o",0,b])}];
+
+//# sourceMappingURL=lib_api_ts_0-ah-8c10nssb._.js.map

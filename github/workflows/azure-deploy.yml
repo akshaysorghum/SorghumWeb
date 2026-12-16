@@ -1,0 +1,66 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  RESOURCE_GROUP: rg-sorghum-demo
+  ACR_NAME: sorghumacrvjdxbr
+  API_APP: sorghum-api-vjdxbr
+  WEB_APP: sorghum-web-vjdxbr
+  API_URL: https://sorghum-api-vjdxbr.azurewebsites.net
+  WEB_URL: https://sorghum-web-vjdxbr.azurewebsites.net
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sign in to Azure (GitHub OIDC, no stored password)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Log in to the container registry
+        run: az acr login --name "$ACR_NAME"
+
+      - name: Build and push API image
+        run: |
+          IMAGE="$ACR_NAME.azurecr.io/sorghum-api:${{ github.sha }}"
+          docker build -f api/Api/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Build and push web image
+        run: |
+          IMAGE="$ACR_NAME.azurecr.io/sorghum-web:${{ github.sha }}"
+          docker build -f web/Dockerfile -t "$IMAGE" \
+            --build-arg NEXT_PUBLIC_API_URL="$API_URL" \
+            --build-arg NEXT_PUBLIC_SITE_URL="$WEB_URL" \
+            web
+          docker push "$IMAGE"
+
+      - name: Point the App Service apps at the new images
+        run: |
+          az webapp config container set -g "$RESOURCE_GROUP" -n "$API_APP" \
+            --container-image-name "$ACR_NAME.azurecr.io/sorghum-api:${{ github.sha }}" \
+            --container-registry-url "https://$ACR_NAME.azurecr.io" -o none
+          az webapp config container set -g "$RESOURCE_GROUP" -n "$WEB_APP" \
+            --container-image-name "$ACR_NAME.azurecr.io/sorghum-web:${{ github.sha }}" \
+            --container-registry-url "https://$ACR_NAME.azurecr.io" -o none
+
+      - name: Restart and check
+        run: |
+          az webapp restart -g "$RESOURCE_GROUP" -n "$API_APP" -o none
+          az webapp restart -g "$RESOURCE_GROUP" -n "$WEB_APP" -o none
+          sleep 120
+          curl -s -o /dev/null -w "API -> HTTP %{http_code}\n" --max-time 120 "$API_URL/api/public/company"
+          curl -s -o /dev/null -w "Website -> HTTP %{http_code}\n" --max-time 120 "$WEB_URL/"

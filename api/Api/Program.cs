@@ -81,6 +81,8 @@ builder.Services.AddHttpsRedirection(options =>
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownProxies.Clear();
+    options.KnownNetworks.Clear();
     if (IPAddress.TryParse(builder.Configuration["ForwardedHeaders:KnownProxy"], out var proxy))
         options.KnownProxies.Add(proxy);
 });

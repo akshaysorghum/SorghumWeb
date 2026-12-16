@@ -59,7 +59,7 @@ public sealed class AdminAuthController(
         Response.Cookies.Append("sorghum_admin", new JwtSecurityTokenHandler().WriteToken(token), new CookieOptions
         {
             HttpOnly = true, Secure = !HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment(),
-            SameSite = SameSiteMode.Strict, Path = "/api", MaxAge = TimeSpan.FromMinutes(30)
+            SameSite = SameSiteMode.None, Path = "/api", MaxAge = TimeSpan.FromMinutes(30)
         });
         return Ok(new { user.DisplayName, roles, user.MustChangePassword });
     }
@@ -68,7 +68,7 @@ public sealed class AdminAuthController(
     [Authorize]
     public IActionResult Logout()
     {
-        Response.Cookies.Delete("sorghum_admin", new CookieOptions { Path = "/api", HttpOnly = true, Secure = !HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment(), SameSite = SameSiteMode.Strict });
+        Response.Cookies.Delete("sorghum_admin", new CookieOptions { Path = "/api", HttpOnly = true, Secure = !HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment(), SameSite = SameSiteMode.None });
         return NoContent();
     }
 
@@ -83,7 +83,7 @@ public sealed class AdminAuthController(
         user.MustChangePassword = false;
         var updated = await users.UpdateAsync(user);
         if (!updated.Succeeded) return BadRequest(new { errors = updated.Errors.Select(x => x.Description) });
-        Response.Cookies.Delete("sorghum_admin", new CookieOptions { Path = "/api", HttpOnly = true, Secure = !HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment(), SameSite = SameSiteMode.Strict });
+        Response.Cookies.Delete("sorghum_admin", new CookieOptions { Path = "/api", HttpOnly = true, Secure = !HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment(), SameSite = SameSiteMode.None });
         return Ok(new { message = "Password updated. Please sign in again." });
     }
 
